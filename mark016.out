@@ -1,0 +1,253 @@
+
+ Program  MARK  - Survival Rate Estimation with Capture-Recapture Data
+ gfortran(dble/PIM2) Vers. 11.2 Nov 2025  30-Nov-2026 13:11:20    Page  001
+  
+ - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+ 
+ Welcome to MARK spasch10 on machine SC363-NG02 in subdirectory
+   "C:\Users\spasch10\Documents\population-dynamics" running file "mark016.inp".
+ This version was compiled by GCC version 15.2.0 on May 13 2026 at 09:15:15
+ using the options: 
+  -cpp -iprefix C:/tdm-gcc-64/mingw64-15-2/bin/../lib/gcc/
+  x86_64-w64-mingw32/15.2.0/ -D_MT -D_REENTRANT -U_REENTRANT -D
+  dbleprecision -m64 -march=x86-64-v4 -mtune=generic -mthreads -O3
+  -std=f2023 -fimplicit-none -ffpe-summary=invalid,zero,overflow,underflow
+  -fno-unsafe-math-optimizations -fopenmp-simd -fstack-arrays -flto=auto
+  -fall-intrinsics -fopenmp
+
+ This problem will use 35 of 36 possible threads.
+ Static thread allocation is used.
+ INPUT --- proc title ;
+
+ For procedure title CPU Time was 0.001 secs and System Time was 0.001 secs.
+ INPUT --- proc chmatrix occasions= 16 groups= 1 etype= Robust Nodes= 
+ INPUT --- 101 icovar = 1 ICMeans  NoHist hist= 110 ;
+ INPUT ---    time interval 0 0 0 1 0 0 0 1 0 0 0 1 0 0 0 ;
+ INPUT ---     icovariates urban.num ;
+ INPUT ---    glabel(1)=Group 1;
+
+      Number of unique encounter histories read was 110.
+
+      Number of individual covariates read was 1.
+      Time interval lengths vary and/or not equal to 1.
+
+      Data type number is 7
+      Data type is Robust Design with Full Likelihhood p and c
+
+ For procedure chmatrix CPU Time was 0.001 secs and System Time was 0.015 secs.
+
+Program  MARK  - Survival Rate Estimation with Capture-Recapture Data
+ gfortran(dble/PIM2) Vers. 11.2 Nov 2025  30-Nov-2026 13:11:20    Page  002
+ - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+ 
+
+
+ INPUT --- proc estimate link=Parm-Specific NOLOOP varest=2ndPart    ;
+ INPUT --- model={ 
+ INPUT --- S(~urban.num)Gamma''(~1)Gamma'(~1)p(~urban.num)c(~1)f0(~sess
+ INPUT --- ion) };
+ INPUT ---    group=1 S    rows=3 cols=3 Triang ;
+ INPUT ---        1 1 1 ;
+ INPUT ---        1 1 ;
+ INPUT ---        1 ;
+ INPUT ---    group=1 Gamma''    rows=3 cols=3 Triang ;
+ INPUT ---        2 2 2 ;
+ INPUT ---        2 2 ;
+ INPUT ---        2 ;
+ INPUT ---    group=1 Gamma'    rows=2 cols=2 Triang ;
+ INPUT ---        3 3 ;
+ INPUT ---        3 ;
+ INPUT ---    group=1 p  Session 1  rows=1 cols=4 Square ;
+ INPUT ---        4 4 4 4 ;
+ INPUT ---    group=1 p  Session 2  rows=1 cols=4 Square ;
+ INPUT ---        4 4 4 4 ;
+ INPUT ---    group=1 p  Session 3  rows=1 cols=4 Square ;
+ INPUT ---        4 4 4 4 ;
+ INPUT ---    group=1 p  Session 4  rows=1 cols=4 Square ;
+ INPUT ---        4 4 4 4 ;
+ INPUT ---    group=1 c  Session 1  rows=1 cols=3 Square ;
+ INPUT ---        5 5 5 ;
+ INPUT ---    group=1 c  Session 2  rows=1 cols=3 Square ;
+ INPUT ---        5 5 5 ;
+ INPUT ---    group=1 c  Session 3  rows=1 cols=3 Square ;
+ INPUT ---        5 5 5 ;
+ INPUT ---    group=1 c  Session 4  rows=1 cols=3 Square ;
+ INPUT ---        5 5 5 ;
+ INPUT ---    group=1 f0  Session 1  rows=1 cols=1 Square ;
+ INPUT ---        6 ;
+ INPUT ---    group=1 f0  Session 2  rows=1 cols=1 Square ;
+ INPUT ---        7 ;
+ INPUT ---    group=1 f0  Session 3  rows=1 cols=1 Square ;
+ INPUT ---        8 ;
+ INPUT ---    group=1 f0  Session 4  rows=1 cols=1 Square ;
+ INPUT ---        9 ;
+ INPUT ---    design matrix constraints=9 covariates=11;
+ INPUT ---        1 urban.num 0 0 0 0 0 0 0 0 0;
+ INPUT ---        0 0 1 0 0 0 0 0 0 0 0;
+ INPUT ---        0 0 0 1 0 0 0 0 0 0 0;
+ INPUT ---        0 0 0 0 1 urban.num 0 0 0 0 0;
+
+Program  MARK  - Survival Rate Estimation with Capture-Recapture Data
+ gfortran(dble/PIM2) Vers. 11.2 Nov 2025  30-Nov-2026 13:11:20    Page  003
+ - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+ 
+ INPUT ---        0 0 0 0 0 0 1 0 0 0 0;
+ INPUT ---        0 0 0 0 0 0 0 1 0 0 0;
+ INPUT ---        0 0 0 0 0 0 0 1 1 0 0;
+ INPUT ---        0 0 0 0 0 0 0 1 0 1 0;
+ INPUT ---        0 0 0 0 0 0 0 1 0 0 1;
+ INPUT ---    links=9;
+ INPUT ---       Logit;
+ INPUT ---       Logit;
+ INPUT ---       Logit;
+ INPUT ---       Logit;
+ INPUT ---       Logit;
+ INPUT ---       Log;
+ INPUT ---       Log;
+ INPUT ---       Log;
+ INPUT ---       Log;
+ INPUT ---       blabel(1)=S:(Intercept);
+ INPUT ---       blabel(2)=S:urban.num;
+ INPUT ---       blabel(3)=GammaDoublePrime:(Intercept);
+ INPUT ---       blabel(4)=GammaPrime:(Intercept);
+ INPUT ---       blabel(5)=p:(Intercept);
+ INPUT ---       blabel(6)=p:urban.num;
+ INPUT ---       blabel(7)=c:(Intercept);
+ INPUT ---       blabel(8)=f0:(Intercept);
+ INPUT ---       blabel(9)=f0:session2;
+ INPUT ---       blabel(10)=f0:session3;
+ INPUT ---       blabel(11)=f0:session4;
+ INPUT ---       rlabel(1)=S g1 c1 a0 t1;
+ INPUT ---       rlabel(2)=Gamma'' g1 c1 a0 t1;
+ INPUT ---       rlabel(3)=Gamma' g1 c1 a1 t2;
+ INPUT ---       rlabel(4)=p g1 s1 t1;
+ INPUT ---       rlabel(5)=c g1 s1 t2;
+ INPUT ---       rlabel(6)=f0 g1 a0 s1 t0;
+ INPUT ---       rlabel(7)=f0 g1 a0 s2 t0;
+ INPUT ---       rlabel(8)=f0 g1 a0 s3 t0;
+ INPUT ---       rlabel(9)=f0 g1 a0 s4 t0;
+   Model is { S(~urban.num)Gamma''(~1)Gamma'(~1)p(~urban.num)c(~1)f0(~session) }
+
+ Link Function Used is PARM-SPECIFIC
+
+ Variance Estimation Procedure Used is 2ndPart 
+
+ M(t+1):
+ Group 1 = Group 1
+      70     62     62     53
+
+
+ -2logL(saturated) = 0.0000000     
+ Effective Sample Size = 585
+
+ Number of function evaluations was 68 for 11 parameters.
+ For numerical optimization, CPU Time was 1.203 secs and System Time was 0.344 secs.
+ -2logL { S(~urban.num)Gamma''(~1)Gamma'(~1)p(~urban.num)c(~1)f0(~session) } = 35.278940     
+ Penalty { S(~urban.num)Gamma''(~1)Gamma'(~1)p(~urban.num)c(~1)f0(~session) } = 0.0000000     
+
+Program  MARK  - Survival Rate Estimation with Capture-Recapture Data
+ gfortran(dble/PIM2) Vers. 11.2 Nov 2025  30-Nov-2026 13:11:20    Page  004
+ - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+ 
+ Gradient { S(~urban.num)Gamma''(~1)Gamma'(~1)p(~urban.num)c(~1)f0(~session) }:
+ -9.86603E-06 -3.36084E-06  2.49254E-05 -8.40217E-07  2.67019E-05
+  5.46505E-05   0.0000      1.56463E-05  4.65166E-05 -6.64519E-06
+   0.0000    
+ Maximum ABS(G) { S(~urban.num)Gamma''(~1)Gamma'(~1)p(~urban.num)c(~1)f0(~session) } =  5.46505E-05
+ To compute VC matrix, CPU Time was 0.250 secs and System Time was 0.063 secs.
+ S Vector { S(~urban.num)Gamma''(~1)Gamma'(~1)p(~urban.num)c(~1)f0(~session) }:
+   195.1166      147.9101      33.63103      5.818548      2.123221    
+   1.725987      1.495807      1.220009     0.3977585     0.6957634E-06
+  0.5562266E-06
+ To invert VC matrix, CPU Time was 0.001 secs and System Time was 0.001 secs.
+ Ratio Threshold = 50.00 Max Gap (9/10) = 5.7169E+5 Next Max Gap (3/4) = 5.780
+ Gap Method for Num. of Estimated Parameters { S(~urban.num)Gamma''(~1)Gamma'(~1)p(~urban.num)c(~1)f0(~session) } = 9          
+ Threshold { S(~urban.num)Gamma''(~1)Gamma'(~1)p(~urban.num)c(~1)f0(~session) } = 0.1093011E-03           
+ Numerical Threshold Method for Num. of Estimated Parameters { S(~urban.num)Gamma''(~1)Gamma'(~1)p(~urban.num)c(~1)f0(~session) } = 9          
+ Number of Estimated Parameters { S(~urban.num)Gamma''(~1)Gamma'(~1)p(~urban.num)c(~1)f0(~session) } = 9          
+ DEVIANCE { S(~urban.num)Gamma''(~1)Gamma'(~1)p(~urban.num)c(~1)f0(~session) } = 35.278940               
+ DEVIANCE Degrees of Freedom { S(~urban.num)Gamma''(~1)Gamma'(~1)p(~urban.num)c(~1)f0(~session) } = 122          
+ c-hat { S(~urban.num)Gamma''(~1)Gamma'(~1)p(~urban.num)c(~1)f0(~session) } = 0.2891716               
+ AIC { S(~urban.num)Gamma''(~1)Gamma'(~1)p(~urban.num)c(~1)f0(~session) } = 53.278940               
+ AICc { S(~urban.num)Gamma''(~1)Gamma'(~1)p(~urban.num)c(~1)f0(~session) } = 53.591984               
+ BIC { S(~urban.num)Gamma''(~1)Gamma'(~1)p(~urban.num)c(~1)f0(~session) } = 92.623447               
+ Pearson Chisquare { S(~urban.num)Gamma''(~1)Gamma'(~1)p(~urban.num)c(~1)f0(~session) } = 3681616.2               
+
+
+ PARM-SPECIFIC Link Function Parameters of { S(~urban.num)Gamma''(~1)Gamma'(~1)p(~urban.num)c(~1)f0(~session) }
+                                                              95% Confidence Interval
+    Parameter                  Beta         Standard Error     Lower           Upper
+ -------------------------  --------------  --------------  --------------  --------------
+    1:S:(Intercept)         -0.5465990       421.06398      -825.83203       824.73883    
+    2:S:urban.num            1.7700876       573.40266      -1122.0991       1125.6393    
+    3:GammaDoublePrime:(In  -0.8365359       114.56941      -225.39258       223.71950    
+    4:GammaPrime:(Intercep   17.160527       1315.1105      -2560.4562       2594.7772    
+    5:p:(Intercept)          1.0000770       0.3998465       0.2163779       1.7837761    
+    6:p:urban.num           -0.4074212       0.2861680      -0.9683104       0.1534680    
+    7:c:(Intercept)          0.2508919       0.0822245       0.0897319       0.4120518    
+    8:f0:(Intercept)         0.9504655       0.9525956      -0.9166218       2.8175529    
+    9:f0:session2           -0.1481002       1.0322796      -2.1713682       1.8751677    
+   10:f0:session3           -0.1481085       1.0322909      -2.1713987       1.8751818    
+   11:f0:session4           -0.3463888       1.1071984      -2.5164978       1.8237202    
+
+Program  MARK  - Survival Rate Estimation with Capture-Recapture Data
+ gfortran(dble/PIM2) Vers. 11.2 Nov 2025  30-Nov-2026 13:11:20    Page  005
+ - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+ 
+ Real Function Parameters of { S(~urban.num)Gamma''(~1)Gamma'(~1)p(~urban.num)c(~1)f0(~session) }
+
+      Following estimates based on unstandardized individual covariate values:
+          Variable                 Value        
+          ----------------------  ------------- 
+          URBAN.NUM                1.5648855    
+                                                               95% Confidence Interval
+     Parameter                Estimate       Standard Error     Lower           Upper
+ --------------------------  --------------  --------------  --------------  --------------
+     1:S g1 c1 a0 t1          0.9023300       41.971897      0.5139116E-307   1.0000000       
+     2:Gamma'' g1 c1 a0 t1    0.3022649       24.162781       0.1297921E-97   1.0000000       
+     3:Gamma' g1 c1 a1 t2     1.0000000       0.4637031E-04  0.1577636E-300   1.0000000       
+     4:p g1 s1 t1             0.5896478       0.0365020       0.5167010       0.6588537       
+     5:c g1 s1 t2             0.5623960       0.0202360       0.5224179       0.6015798       
+     6:f0 g1 a0 s1 t0         2.5869137       2.4642825       0.5354884       12.497232       
+     7:f0 g1 a0 s2 t0         2.2308112       2.2585764       0.4299757       11.573954       
+     8:f0 g1 a0 s3 t0         2.2307929       2.2585854       0.4299659       11.574026       
+     9:f0 g1 a0 s4 t0         1.8295623       2.0238648       0.3172438       10.551186       
+
+
+                     Estimates of Derived Parameters
+
+ Population Estimates of { S(~urban.num)Gamma''(~1)Gamma'(~1)p(~urban.num)c(~1)f0(~session) }
+                                                95% Confidence Interval
+ Grp. Sess.     N-hat        Standard Error      Lower           Upper
+ ---- -----  --------------  --------------  --------------  --------------
+   1     1    72.586914       2.4642825       70.535488       82.497232    
+   1     2    64.230811       2.2585764       62.429976       73.573954    
+   1     3    64.230793       2.2585854       62.429966       73.574026    
+   1     4    54.829562       2.0238648       53.317244       63.551186    
+
+ To compute parameter estimates, CPU Time was 0.001 secs and System Time was 0.001 secs.
+
+ Attempted ordering of parameters by estimatibility:
+   7  5  3  6  1  8  9 10 11  2  4
+ Beta number 4 is a singular value.
+
+ For procedure estimate CPU Time was 1.484 secs and System Time was 0.438 secs.
+
+Program  MARK  - Survival Rate Estimation with Capture-Recapture Data
+ gfortran(dble/PIM2) Vers. 11.2 Nov 2025  30-Nov-2026 13:11:20    Page  006
+ - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+ 
+
+
+ INPUT --- proc stop;
+
+ For this job, CPU Time in mins was 0.025 and System Time in mins was 0.008.
+
+     Time Start = 13:11:20.164   Time End = 13:11:20.642
+
+ Wall Clock Time in mins for this job was 0.008.
+
+ Maximum of 28 words used.
+
+
+          E X E C U T I O N   S U C C E S S F U L
