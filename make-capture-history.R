@@ -160,7 +160,9 @@ cmat[,1:4]
 write.csv(cmat, "capture-history-matrix.csv", row.names=rownames(cmat))
 
 # way cmat file is written is creating issues for creating string later on 
-# in trial code script 
+# in trial code script
+
+########################################################
 
 #### writing additional csv for just PELEs ####
 
@@ -282,7 +284,7 @@ nsecondaries <- 4
 # create capture history and put it into cmat matrix
 # icap connects tag numbers from cap and ind
 # icols is an equation we created to number columns (session)
-for(i in 1:nind){
+for(i in 1:nind.pele){
   icap <- cap[cap$tag==ind.pele$tag[i],]
   icols <- nsecondaries*(icap$primary-1)+icap$secondary
   cmat.pele[i,icols] <- 1
@@ -316,4 +318,7 @@ cmat.pele[,1:4]
 
 # create a csv of capture history and saves into directory
 write.csv(cmat.pele, "pele-capture-history-matrix.csv", row.names=rownames(cmat.pele))
+
+###########################################################
+### calculate capture matrix for each site ###
 
