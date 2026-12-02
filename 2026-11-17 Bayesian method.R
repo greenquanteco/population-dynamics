@@ -174,7 +174,7 @@ index <- list(1:4,
               17:20) # the secondary occasions
 
 ## calculate the number of individuals caught in each primary occasion, 
-## which we will need to get an estimate of population size ##
+## which we will need to get an estimate of population size
 caught <- rep(NA, n.primary) # creates vector to catch results
 for (i in 1:n.primary){ # iterate through each primary session
   tmp <- cmat[,index[[i]]] # iterate through each secondary within each primary
@@ -199,7 +199,7 @@ dim(obs)
 # dim = rows, columns, layers
 # so there are 219 rows (for each individual), 
 # 5 columns (for each primary session), and 4 layers (for each secondary session)
-# moving forward: i = ind, t = primary, j = secondary for "obs:
+# moving forward: i = ind, t = primary, j = secondary for "obs"
 
 ## format the data as required in the Bayesian implementation of the robust design
 ch <- matrix(NA, n.ind, n.primary) # creates an empty matrix with rows = num inds and columns = num primary sessions
@@ -282,7 +282,7 @@ get.first <- function(x)min(which (x != 2))
 first <- apply(ch,1,get.first); first[first == "Inf"] <- NA
 
 ## cut individuals released in last primary occasion (?) ##
-# this cut 17 individuals when subsetting ch. Condition to keep is value is in first
+# this cut 17 individuals when subsetting ch. Condition to keep is value in first
 # is not equal to total number number of primary sampling occasions.
 # meaning, any animal first captured in the last session is removed
 ch <- subset(ch, first != n.primary)
@@ -307,70 +307,118 @@ for (i in 1:nrow(ch)){ # iterating through all individuals
 ## now have initial states for all individuals!! ##
 
 ### using random immigration and running Bayesian model ###
+# remember that this code is WRITING the model, not yet running it
+# so some things (such as "n.years") is actually not defined until later
 model <- function() {
   
   # priors
-  phi ~ dunif(0,1)     # survival; dunif calculates PDF of a cont uniform distribution
+  phi ~ dunif(0,1)     # survival; dunif calculates PDF of a cont uniform distribution, b/w 0 and 1 b/c probability
   gamma ~ dunif(0,1)   # gamma; temporary emigration probability
   gam <- 1 - gamma     # MARK parameterization
   mean.p ~ dunif(0,1)  # detection probability
   
-  # secondary occasions p's
-  for (t in 1:n.years){
-    for (j in 1:max(n.sec[1:n.years])){
-      p[t,j] <- mean.p
+  ## secondary occasions p's (detection prob) ##
+  for (t in 1:n.years){ # n.years is primary session. First for loop iterates through each primary
+    for (j in 1:max(n.sec[1:n.years])){ # n.sec is secondary sessions. Second for loop iterates through each
+      p[t,j] <- mean.p # fills matrix p with same values mean.p. Each row is primary and each column is secondary
     }
   }
   
-  for (t in 1:n.years){
+  # this section defines a binomial prob model for each primary and secondary
+  # modeling the number of ind detected during each sampling occasion
+  # yes[t,j] -> The number of successful detections during year t and secondary sampling period j
+    # ("yes" is matrix defining seen individuals)
+  # number of successful detections is defined by a binomial distribution based on 
+    # prob of detection (p[t,j]) and number of animals which are available for capture (total[t,j])
+  for (t in 1:n.years){ 
     for (j in 1:n.sec[t]){
       yes[t,j] ~ dbin(p[t,j], total[t,j])
     }
   }   
   
   # primary occasions p's or pooled detection probability
+  # giving probability of detecting an animal at least once during a primary session
+  # By combining the probabilities across all secondary sampling periods, 
+  # can estimate the probability that an ind will be detected at least once during the whole primary session
   for (t in 1:n.years){
-    pstar[t] <- 1 - prod(1 - p[t,1:n.sec[t]])
+    pstar[t] <- 1 - prod(1 - p[t,1:n.sec[t]]) # pstar is storing overall detection prob
+      # p[t,1:n.sec[t]] gives detection prob for each secondary within each primary
+      # 1 - p[t,1:n.sec[t]] is therefore prob of NOT detecting an ind during a secondary session
+      # adding "prod" meaning multiplying probs of not detecting an ind
+      # 1 - prob... gives prob of detecting animal at least once
   }
   
-  # likelihood
+  # likelihood - 
+    # fitting model is based on fitting maximum likelihood estimation
+    # likelihood describes how well different possible parameter values are supported by the 
+    # observed data under a particular statistical model
   
-  for (i in 1:n.ind){
-    z[i,first[i]] <- ch[i,first[i]]
+  # state process - whether an individual survives from one primary session to the next
+  # observation process - whether an individual is detecting during a primary session
+  for (i in 1:n.ind){ # looping through each individual
+    z[i,first[i]] <- ch[i,first[i]] # assigns initial known state based on first capture
+      # z[i,t] -> true state of individual i during primary t
+      # ch[i,t] -> observed capture history for individual i during primary t
+      # first[i] -> the first primary session in which individual i was observed
+      # important because the model does not need to estimate whether 
+      # an individual was alive before it was first observed because that is unknown
     for (t in (first[i]+1):n.years){
-      mu1[i,t] <- z[i,t-1] * phi
-      mu2[i,t] <- z[i,t] * (gamma) * pstar[t]
-      z[i,t] ~ dbern(mu1[i,t])  # state equations
-      ch[i,t] ~ dbern(mu2[i,t]) # observation equations
+      mu1[i,t] <- z[i,t-1] * phi # probability of remaining alive
+       # mu1[i,t] stores the probability of being alive in primary t
+       # z[i,t-1] represents whether the individual was alive during the previous primary session
+       # phi represents the survival probability
+       # if z = 1, then prob of survival is phi. if z = 0 then prob of alive is 0
+      mu2[i,t] <- z[i,t] * (gamma) * pstar[t] # probability of being observed
+       # mu2[i,t] stores the probability of observing individual i in primary t
+       # z[i,t] indicates whether the animal is alive during the current primary (calculated in line before)
+       # gamma represents random emigration which could make individual unavailable
+       # pstar[t] -> probability of detecting ind at least once during primary (calculated before)
+         # t across all secondary sampling periods
+      z[i,t] ~ dbern(mu1[i,t])  # state equations - estimating ind's true state
+       # z[i,t] represents the animal's true state (alive or dead) during primary t is determined
+       # by a Bernoulli distribution based on its prob of being alive (mu1[i,t])
+      ch[i,t] ~ dbern(mu2[i,t]) # observation equations - model whether animal was observed
+      # ch[i,t] represents whether animal was observed during primary t and is determined
+      # by a Bernoulli distribution based on its prob of being observed (mu2[i,t])
     } 
   }
 }
 
-ch[ch == 2] <- 0 # Bernoulli likelihood
-dat <- list(first = first, 
-            ch = ch, 
-            n.sec = n.secondary, 
-            n.years = ncol(ch), 
-            n.ind = nrow(ch),
-            yes = yes, 
-            total = total)
+## JAGS model now written and closed ##
+
+## Getting the actual data ##
+
+ch[ch == 2] <- 0 # Bernoulli likelihood - changed 2s in ch to 0s
+
+# collecting data and info needed to run JAGS model
+dat <- list(first = first, # first time ind was observed
+            ch = ch, # capture history matrix
+            n.sec = n.secondary, # number of secondary per primary
+            n.years = ncol(ch), # number of primary sessions
+            n.ind = nrow(ch), # number of individuals
+            yes = yes, # number of animals detected during each secondary period
+            total = total) # number of animals available for detection
 
 # initial values, parameters to monitor, MCMC settings
 # (number of iterations for burnin and post-inference probably need to be increased)
-inits <- function(){list(z = z.init)}  
-pars <- c('pstar','mean.p','phi','gam')
-n.chains <- 1
-n.iter <- 1000
-n.burnin <- 500
+inits <- function(){list(z = z.init)}  # defining initial states (values) from z.init - helps give a starting place
+pars <- c('pstar','mean.p','phi','gam') # parameters to monitor. 
+  # pstar -> overall detection probability
+  # mean.p -> detection prob per secondary session
+  # phi -> surviviorship 
+  # gam -> related to emigration prob
+n.chains <- 1 # number of chains
+n.iter <- 1000 # number of iterations
+n.burnin <- 500 # lengths of burn-in - early iterations are discarded ?
 
 # fitting model to data
-res_random <- jags(data = dat, 
-                   inits = inits, 
-                   parameters.to.save = pars,
-                   model.file = model, 
-                   n.chains = n.chains,
-                   n.iter = n.iter, 
-                   n.burnin = n.burnin)
+res_random <- jags(data = dat, # data being inputted
+                   inits = inits, # initial values
+                   parameters.to.save = pars, # parameters to monitor
+                   model.file = model, # model previously written above
+                   n.chains = n.chains, # MCMC parameter
+                   n.iter = n.iter, # MCMC parameter
+                   n.burnin = n.burnin) # MCMC parameter
 
 # posterior density distribution of the parameters
 jagsfit.mcmc <- as.mcmc(res_random)
