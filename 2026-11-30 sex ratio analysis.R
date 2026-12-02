@@ -109,8 +109,10 @@ sex.ratios
 sex.ratios$urban.level <- site.dat$type[match(sex.ratios$site,
                                                site.dat$site)]
 
+# Binomial GLMM
+mod01 <- glm(ratios~urban.level, data=sex.ratios, family=binomial, weights=sex.ratios$total.ind)
 
-###################################################################################
+     ###################################################################################
 
 ## calculating sex ratios just by site for full season ##
 
