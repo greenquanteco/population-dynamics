@@ -108,9 +108,20 @@ sex.ratios
 
 sex.ratios$urban.level <- site.dat$type[match(sex.ratios$site,
                                                site.dat$site)]
+# plotting
+boxplot(ratios~urban.level, data=sex.ratios, ylab="Ratio of Females", xlab="Urbanization Level")
 
-# Binomial GLMM
+## Binomial GLM
+# adding - effect of one predictor does not depend on other
+# multiplying - includes interactions b/w variables (effect of one predictor can change across levels of other)
 mod01 <- glm(ratios~urban.level, data=sex.ratios, family=binomial, weights=sex.ratios$total.ind)
+mod02 <- glm(ratios~primary, data=sex.ratios, family=binomial, weights=sex.ratios$total.ind)
+mod03 <- glm(ratios~site, data=sex.ratios, family=binomial, weights=sex.ratios$total.ind)
+mod04 <- glm(ratios~urban.level+primary, data=sex.ratios, family=binomial, weights=sex.ratios$total.ind)
+mod05 <- glm(ratios~urban.level*primary, data=sex.ratios, family=binomial, weights=sex.ratios$total.ind)
+
+## Binomial mixed effects models
+
 
      ###################################################################################
 
