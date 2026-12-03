@@ -121,7 +121,7 @@ colors <- c("beach.rural" = "forestgreen", "gate.rural" = "forestgreen", "hunt.r
 
 
 boxplot(ratios~site+urban.level, data=sex.ratios, 
-        ylab="Proportion of Females", xlab="Urbanization Level", drop=TRUE,
+        ylab="Proportion of Females", xlab="Site", drop=TRUE,
         col=colors, names=c("Beach", "Gate", "Hunt", 
                             "Field Station", "Nance", "Noon"), ylim=c(0,0.7),
         main = "Sex Ratio versus Urbanization Level")
@@ -130,7 +130,6 @@ abline(h=0.5, col="darkblue", lty=2, lwd=2)
 
 legend("topright", legend=c("Rural", "Suburban"), fill=c("forestgreen", "firebrick3"), 
        title="Urban Level", bty="y")
-
 
 
 ## Binomial GLM
