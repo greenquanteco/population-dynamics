@@ -98,18 +98,40 @@ cap.filtered <- cap[!duplicated(cap[c("tag", "primary")]), ]
 # creating column where is male =false and if female =true
 # this is to make totaling easier
 cap.filtered$is.female <- ifelse(cap.filtered$sex=="f", TRUE, FALSE)
+cap.filtered$is.male <- ifelse(cap.filtered$sex=="m", TRUE, FALSE)
 
-# need to remove blanks present in sex column ****
+# need to remove blanks present in sex column
+cap.filtered$sex[cap.filtered$sex==""] <- NA
+cap.filtered <- cap.filtered[!is.na(cap.filtered$sex),]
 
 sex.ratios <- aggregate(is.female~site+primary, cap.filtered, sum)
+sex.ratios$is.male <- aggregate(is.male~site+primary, cap.filtered, sum)$is.male
 sex.ratios$total.ind <- aggregate(tag~site+primary, cap.filtered, length)$tag
 sex.ratios$ratios <- sex.ratios$is.female / sex.ratios$total.ind
 sex.ratios
 
 sex.ratios$urban.level <- site.dat$type[match(sex.ratios$site,
                                                site.dat$site)]
+
+sex.ratios$primary.fac <- factor(sex.ratios$primary, ordered=TRUE)
+
 # plotting
-boxplot(ratios~urban.level, data=sex.ratios, ylab="Ratio of Females", xlab="Urbanization Level")
+colors <- c("beach.rural" = "forestgreen", "gate.rural" = "forestgreen", "hunt.rural" = "forestgreen",
+            "field.suburban" = "firebrick3", "nance.suburban" = "firebrick3", "noon.suburban" = "firebrick3")
+
+
+boxplot(ratios~site+urban.level, data=sex.ratios, 
+        ylab="Proportion of Females", xlab="Urbanization Level", drop=TRUE,
+        col=colors, names=c("Beach", "Gate", "Hunt", 
+                            "Field Station", "Nance", "Noon"), ylim=c(0,0.7),
+        main = "Sex Ratio versus Urbanization Level")
+
+abline(h=0.5, col="darkblue", lty=2, lwd=2)
+
+legend("topright", legend=c("Rural", "Suburban"), fill=c("forestgreen", "firebrick3"), 
+       title="Urban Level", bty="y")
+
+
 
 ## Binomial GLM
 # adding - effect of one predictor does not depend on other
@@ -119,11 +141,40 @@ mod02 <- glm(ratios~primary, data=sex.ratios, family=binomial, weights=sex.ratio
 mod03 <- glm(ratios~site, data=sex.ratios, family=binomial, weights=sex.ratios$total.ind)
 mod04 <- glm(ratios~urban.level+primary, data=sex.ratios, family=binomial, weights=sex.ratios$total.ind)
 mod05 <- glm(ratios~urban.level*primary, data=sex.ratios, family=binomial, weights=sex.ratios$total.ind)
+summary(mod01)
+summary(mod02)
+summary(mod03)
+summary(mod04)
+summary(mod05)
 
 ## Binomial mixed effects models
+library(lme4)
+mod06 <- glmer(ratios~urban.level+(1|site), data=sex.ratios, family=binomial, weights=sex.ratios$total.ind)
+summary(mod06)
 
+mod08 <- glm(ratios~primary.fac, data=sex.ratios, family=binomial, weights=sex.ratios$total.ind)
+mod10 <- glm(ratios~urban.level+primary.fac, data=sex.ratios, family=binomial, weights=sex.ratios$total.ind)
+mod11 <- glm(ratios~urban.level*primary.fac, data=sex.ratios, family=binomial, weights=sex.ratios$total.ind)
+summary(mod08)
+summary(mod10)
+summary(mod11)
 
-     ###################################################################################
+# this is a model with no intercept which estimates a separate log-oods parameter for each site
+# coefficent of 0 indicated a 50:50 ratios
+# negative coefficient indicates more males than female
+# positive coefficient indicates more females than males
+mod12 <- glm(ratios~site - 1, data=sex.ratios, family=binomial, weights=sex.ratios$total.ind)
+summary(mod12)
+
+# this is a model with no intercept which estimates a separate log-oods parameter for each site
+# coefficent of 0 indicated a 50:50 ratios
+# positive coefficient indicates more males than female
+# negative coefficient indicates more females than males
+
+mod13 <- glm(cbind(is.male, is.female)~site - 1, family=binomial, data=sex.ratios)
+summary(mod13)
+
+###################################################################################
 
 ## calculating sex ratios just by site for full season ##
 
