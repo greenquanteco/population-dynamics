@@ -213,13 +213,3 @@ site.ratios$ratio <-
 site.ratios$urban.level <- site.dat$type[match(site.ratios$site,
                                                site.dat$site)]
 
-## analyzing differences ##
-
-# concerned about small sample sizes
-# should i do them by primary session?
-# with ratio proportions should I do a weighted 
-# binomial GLM
-# contingency table and fishers exact test / chi squared?
-# if by primary session, can fit multiple models or could make session number a random effect?
-# what about hunt though if using primary sessions?
-
